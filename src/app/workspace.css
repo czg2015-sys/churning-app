@@ -69,6 +69,7 @@
 .plan-modal-offer strong,.plan-modal-offer small { display:block; }
 .plan-modal-offer strong { font-size:12px; }
 .plan-modal-offer small { color:var(--muted); font-size:9px; }
+.plan-modal-offer .offer-terms-link { display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:4px 0; font-size:0.95rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .plan-modal-offer > b { color:var(--muted-strong); font-size:9px; }
 .plan-modal-toggle { display:grid; grid-template-columns:1fr 1fr; padding:4px; margin-bottom:14px; border:1px solid var(--line); border-radius:11px; background:rgba(18,28,22,.32); }
 .plan-modal-toggle button { min-height:39px; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; font-size:10px; font-weight:780; }

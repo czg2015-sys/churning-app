@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarDays, Check, Landmark, Plus, ShieldCheck, Sparkles, WalletCards, X } from "lucide-react";
+import { CalendarDays, Check, ExternalLink, Landmark, Plus, ShieldCheck, Sparkles, WalletCards, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { FormattedNumberInput } from "@/components/formatted-number-input";
@@ -53,6 +53,8 @@ export function AddToPlanButton({
     [opportunity],
   );
   const suggestedDirectDeposit = numberValue(opportunity.direct_deposit_required);
+  const officialUrl = URL.canParse(opportunity.official_url) ? new URL(opportunity.official_url) : null;
+  const bankLink = officialUrl?.protocol === "https:" && !officialUrl.username && !officialUrl.password ? officialUrl : null;
   const purchaseRule = purchaseRequirement(opportunity);
   const needsCustomHysaHorizon = opportunity.category === "hysa" && !numberValue(opportunity.benefit_duration_days || opportunity.qualification_days || opportunity.direct_deposit_window_days);
   const benefitLabel = benefitDurationLabel(opportunity);
@@ -323,14 +325,15 @@ export function AddToPlanButton({
           <div className="plan-modal" role="dialog" aria-modal="true" aria-labelledby={`add-${opportunity.id}`}>
             <button className="plan-modal-close" type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={18} /></button>
             <div className="plan-modal-eyebrow"><ShieldCheck size={14} /> ACCURATE TRACKING SETUP</div>
-            <h2 id={`add-${opportunity.id}`}>Add {opportunity.institution} to your plan</h2>
+            <h2 id={`add-${opportunity.id}`}>Track {opportunity.institution} in My Accounts</h2>
             <p className="plan-modal-lede">Enter the account dates you know. Come back after each payday or deposit to update progress in My Accounts. Churning does not automatically read your bank activity.</p>
             {simulationOnly && <div className="simulation-warning"><Sparkles size={15} /><span><strong>Guest simulation only.</strong> This candidate is still on research hold. Use this to test the tracker experience—not as a recommendation to open the account.</span></div>}
             {planningWithPendingResearch && !simulationOnly && <div className="simulation-warning"><ShieldCheck size={15} /><span><strong>Final verification is still pending.</strong> Adding this candidate creates a planning/tracking item only. Recheck the official terms and unresolved research before opening an account.</span></div>}
 
             <div className="plan-modal-offer">
               <span className="plan-modal-bank"><Landmark size={18} /></span>
-              <div><strong>{opportunity.product_name}</strong><small>{categoryLabel(opportunity)} · {numberValue(opportunity.bonus_amount) > 0 ? `${money.format(numberValue(opportunity.bonus_amount))} potential reward` : `${numberValue(opportunity.apy).toFixed(2)}% APY`}{benefitLabel ? ` · ${benefitLabel}` : ""}</small></div>
+              <div><strong>{opportunity.product_name}</strong><small>{categoryLabel(opportunity)} · {numberValue(opportunity.bonus_amount) > 0 ? `${money.format(numberValue(opportunity.bonus_amount))} potential reward` : `${numberValue(opportunity.apy).toFixed(2)}% APY`}{benefitLabel ? ` · ${benefitLabel}` : ""}</small>
+                {bankLink ? <a className="offer-terms-link" href={bankLink.href} target="_blank" rel="noopener noreferrer">View {opportunity.institution} offer terms <ExternalLink size={14} aria-hidden="true" /></a> : <small>Bank offer link unavailable.</small>}</div>
               <b>{numberValue(opportunity.evidence_confidence)}% research confidence</b>
             </div>
 
