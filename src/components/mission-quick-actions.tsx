@@ -10,6 +10,8 @@ import type { Mission } from "@/lib/types";
 export function MissionQuickActions({ mission, onDone }: { mission: Mission; onDone?: () => void }) {
   const router = useRouter();
   const [action, setAction] = useState<"complete" | "leave" | null>(null);
+  const recorded = numberValue(mission.mission_steps?.find(step => step.step_type === "bonus_received")?.current_amount);
+  const suggested = recorded || numberValue(mission.expected_bonus);
   const [receivedAmount, setReceivedAmount] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,7 +47,7 @@ export function MissionQuickActions({ mission, onDone }: { mission: Mission; onD
         const { data: missionRow, error: rowError } = await supabase.from("missions")
           .select("id,status").eq("id", mission.id).eq("user_id", uid).single();
         if (rowError || !missionRow || ["complete","cancelled"].includes(missionRow.status)) throw new Error("This reward is no longer active.");
-        // Never infer a payout from a projected or committed amount.
+        // Record the amount shown to and confirmed by the account holder.
         const actual = Math.max(0, Number(receivedAmount));
         const { error: stepError } = await supabase.from("mission_steps").update({
           is_complete: true,
@@ -98,14 +100,14 @@ export function MissionQuickActions({ mission, onDone }: { mission: Mission; onD
   return (
     <div className="cash-mission-actions">
       <div className="cash-mission-action-buttons">
-        <button type="button" className="cash-mission-finished" onClick={() => { setAction(action === "complete" ? null : "complete"); setConfirmed(false); setError(""); }}><CheckCircle2 size={15}/> Fully completed</button>
+        <button type="button" className="cash-mission-finished" onClick={() => { setReceivedAmount(suggested > 0 ? String(suggested) : ""); setAction(action === "complete" ? null : "complete"); setConfirmed(false); setError(""); }}><CheckCircle2 size={15}/> Fully completed</button>
         <button type="button" className="cash-mission-leave" onClick={() => { setAction(action === "leave" ? null : "leave"); setConfirmed(false); setError(""); }}><XCircle size={15}/> Leave reward</button>
       </div>
       {action ? <div className="cash-mission-confirm">
         <strong>{action === "complete" ? "Confirm the reward is fully completed" : "Stop tracking this reward?"}</strong>
         <p>{action === "complete" ? "Only do this after the bank has paid the reward and your requirements are satisfied. We'll move it to History." : "This removes it from your active plan and frees up its saved cash/paycheck commitment. It does NOT close a real bank account. The stopped reward remains in History."}</p>
-        {action === "complete" && numberValue(mission.expected_bonus) > 0 ? <label>Actual reward received ($)<input type="number" min="0" step="0.01" value={receivedAmount} onChange={(e) => setReceivedAmount(e.target.value)} /></label> : null}
-        <label className="cash-mission-checkbox"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> {action === "complete" ? "I received the reward and finished the bank's requirements." : "I understand this only stops tracking in Churning."}</label>
+        {action === "complete" ? <label>Reward received ($) · edit if your payout differed<input type="number" min="0" step="0.01" value={receivedAmount} onChange={(e) => setReceivedAmount(e.target.value)} /></label> : null}
+        <label className="cash-mission-checkbox" style={{ display: "flex", alignItems: "center", gap: 8 }}><input style={{ width: 18, height: 18, minHeight: 0, flex: "0 0 auto" }} type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> {action === "complete" ? "I received the reward and finished the bank's requirements." : "I understand this only stops tracking in Churning."}</label>
         <div className="cash-mission-confirm-buttons"><button type="button" disabled={!confirmed || busy || (action === "complete" && !mission.opened_at)} onClick={() => void save()}>{busy ? "Saving…" : action === "complete" ? "Confirm completed" : "Leave reward"}</button><button type="button" onClick={() => setAction(null)}>Keep tracking</button></div>
         {action === "complete" && !mission.opened_at ? <small>First confirm the account opening date in the tracker below.</small> : null}
       </div> : null}

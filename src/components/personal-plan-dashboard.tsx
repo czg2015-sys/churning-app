@@ -181,7 +181,7 @@ export function PersonalPlanDashboard({
       bonus_received: bonusAnswer === "yes" ? true : bonusAnswer === "no" ? false : null,
       bonus_amount: 0,
       outcome: form.get("closed_at") ? "closed_good_standing" : "other",
-      notes: "Prior offer added from My Plan history search",
+      notes: "Prior offer added from My Accounts history search",
       updated_at: new Date().toISOString(),
     };
 
@@ -305,7 +305,7 @@ export function PersonalPlanDashboard({
         ) : null}
         {historyMessage ? <small className="history-message">{historyMessage}</small> : null}
         {historyRows.length ? <div className="history-chips">{historyRows.slice(0, 8).map((row) => {
-          const removable = row.notes === "Reported during onboarding" || row.notes === "Prior offer added from My Plan history search";
+          const removable = row.notes === "Reported during onboarding" || row.notes === "Prior offer added from My Accounts history search";
           return <span className="history-chip" key={row.id}><span>{row.institution}{row.product_name ? ` · ${row.product_name}` : ""}</span>{removable ? <button type="button" onClick={() => removeHistory(row)} disabled={historyRemovingId === row.id} aria-label={`Remove ${row.institution} from previous offers`} title="Remove mistaken previous offer"><X size={12} /></button> : null}</span>;
         })}</div> : null}
       </div>

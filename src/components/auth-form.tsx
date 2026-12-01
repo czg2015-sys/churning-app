@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Sparkles } from "lucide-react";
@@ -17,6 +17,13 @@ function withTimeout<T>(promise: Promise<T>, ms = AUTH_TIMEOUT_MS): Promise<T> {
       (error) => { window.clearTimeout(timer); reject(error); },
     );
   });
+}
+
+function emailError(message: string) {
+  if (/not authorized|not allowed|rate limit|sending confirmation email/i.test(message)) {
+    return "The email service could not deliver the link. Check the address and try again later.";
+  }
+  return message;
 }
 
 function friendlySignInError(message: string) {
@@ -50,19 +57,6 @@ export function AuthForm() {
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(confirmationFailed);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(confirmationFailed ? { type: "error", text: "That email link could not be verified. Request a new confirmation below, or choose Forgot password for a reset link." } : null);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const supabase = createClient();
-        const { data } = await withTimeout(supabase.auth.getClaims(), 5_000);
-        if (active && data?.claims?.sub) window.location.replace("/my-plan");
-      } catch {
-        // Stay on the auth page when no valid session can be confirmed.
-      }
-    })();
-    return () => { active = false; };
-  }, []);
 
   function saveEmail(value: string | null) {
     try {
@@ -135,7 +129,7 @@ export function AuthForm() {
       const emailRedirectTo = window.location.origin + "/auth/confirm?next=/my-plan";
       const { data, error } = await withTimeout(supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo } }));
       if (error) {
-        setMessage({ type: "error", text: error.message });
+        setMessage({ type: "error", text: emailError(error.message) });
       } else if (data.session) {
         saveEmail(rememberEmail ? email.trim() : null);
         window.location.replace("/my-plan");
@@ -177,7 +171,7 @@ export function AuthForm() {
         {awaitingConfirmation && <button className="button full" type="button" onClick={resendConfirmation} disabled={loading || resending}>{resending ? "Resending…" : "Resend confirmation email"}</button>}
       </form>
       {mode === "signin" ? <button type="button" className="button ghost full" disabled={loading || resending} onClick={resetPassword}>Forgot password?</button> : null}
-      <div className="auth-toggle">{mode === "signin" ? "New to Churning? " : "Already have an account? "}<button disabled={loading || resending} type="button" onClick={() => { setPassword(""); setMode(mode === "signin" ? "signup" : "signin"); setMessage(null); setAwaitingConfirmation(false); }}>{mode === "signin" ? "Create an account" : "Sign in"}</button></div>
+      <div className="auth-toggle">{mode === "signin" ? "New to Churning? " : "Already have an account? "}<button disabled={loading || resending} type="button" onClick={() => { setPassword(""); setEmail(mode === "signin" ? "" : savedEmail); setMode(mode === "signin" ? "signup" : "signin"); setMessage(null); setAwaitingConfirmation(false); }}>{mode === "signin" ? "Create an account" : "Sign in"}</button></div>
       <div className="auth-divider"><span>or</span></div>
       <Link className="button guest-auth-button full" href="/guest"><Sparkles size={17} /> Continue as guest</Link>
       <p className="auth-guest-note">No account needed. Guest plans disappear when you leave.</p>

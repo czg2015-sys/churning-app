@@ -92,12 +92,14 @@ function accountBadge(opportunity?: Opportunity | null, urgent = false, afterRew
 }
 
 export function AccountTrackerHub({
+  emailReady,
   missions,
   accounts,
   opportunities,
   profile,
 }: {
   missions: Mission[];
+  emailReady: boolean;
   accounts: TrackedCashAccount[];
   opportunities: Opportunity[];
   profile: FinancialProfile;
@@ -349,13 +351,30 @@ export function AccountTrackerHub({
           const { error: profileError } = await supabase.from("financial_profiles")
             .update({ savings_cash: savings, checking_cash: checking, total_cash: savings + checking, updated_at: new Date().toISOString() })
             .eq("user_id", uid);
-          if (profileError) setError("Account balance saved, but My Plan totals could not update: " + profileError.message);
+          if (profileError) setError("Account balance saved, but My Accounts totals could not update: " + profileError.message);
         }
       }
       setSavedNotice("Account update saved.");
       router.refresh();
     }
     setSaving(false);
+  }
+
+  async function setMissionReminders(mission: Mission, enabled: boolean) {
+    setSaving(true);
+    setError("");
+    try {
+      const { error } = await createClient().from("missions")
+        .update({ email_reminders_enabled: enabled })
+        .eq("id", mission.id).eq("user_id", mission.user_id).select("id").single();
+      if (error) throw error;
+      setSavedNotice(enabled ? "Reminder preference saved." : "Reminders turned off.");
+      router.refresh();
+    } catch {
+      setError("Could not save the reminder preference. Try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function updateMissionDD(mission: Mission, amount: number) {
@@ -550,7 +569,9 @@ export function AccountTrackerHub({
                     <label>Current balance in this account ($)<input type="number" min={0} step="0.01" value={editMissionBalance} onChange={(e) => setEditMissionBalance(e.target.value)} placeholder={String(numberValue(selectedMission.amount_committed))}/></label>
                     <button type="button" disabled={saving || (editMissionBalance === "" && editFundedAt === null)} onClick={() => void updateMissionBalance(selectedMission, editMissionBalance === "" ? numberValue(selectedMission.amount_committed) : Number(editMissionBalance))}><Save size={14}/> Update balance</button>
                   </> : <small>No manual amount is needed for this tracker.</small>}
-                  <MissionQuickActions mission={selectedMission} onDone={() => setSelectedMissionId(null)} />
+                  <label className="cash-account-checkbox"><input type="checkbox" disabled={saving} checked={selectedMission.email_reminders_enabled ?? (Boolean(profile.reminder_preference) && profile.reminder_preference !== "off")} onChange={e => void setMissionReminders(selectedMission, e.target.checked)} /> Email me about important dates</label>
+                  <small>{emailReady ? "Deposit deadlines, holding periods, payout checks and account reviews." : "You can save your preference now. Email delivery is awaiting sender setup."}</small>
+                  <MissionQuickActions key={selectedMission.id} mission={selectedMission} onDone={() => setSelectedMissionId(null)} />
                   {error ? <p className="cash-account-error">{error}</p> : null}
                 </div>
                 <RewardTracker missions={[selectedMission]}/>

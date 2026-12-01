@@ -59,7 +59,7 @@ export function OpportunitiesList({ opportunities }: { opportunities: Opportunit
     <>
       <div className="opportunity-library-stats">
         <div><small>LIVE RECORDS</small><strong>{opportunities.length}</strong><span>currently stored as live</span></div>
-        <div className="positive"><small>SAFETY CLEARED</small><strong>{clearedCount}</strong><span>eligible to enter My Plan</span></div>
+        <div className="positive"><small>SAFETY CLEARED</small><strong>{clearedCount}</strong><span>eligible to enter My Accounts</span></div>
         <div className={holdCount ? "warning" : ""}><small>RESEARCH HOLD</small><strong>{holdCount}</strong><span>visible, but not actionable yet</span></div>
         <div className={staleCount ? "warning" : ""}><small>NEEDS RE-VERIFY</small><strong>{staleCount}</strong><span>older than 7 days or missing date</span></div>
       </div>

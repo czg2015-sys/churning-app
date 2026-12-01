@@ -314,7 +314,7 @@ export function AddToPlanButton({
         disabled={displayedAdded || !canOpen}
         title={disabledReason || (!safetyCleared && !simulationOnly && !planningWithPendingResearch ? "This offer has not cleared Churning’s current confidence, safety, and freshness checks." : simulationOnly ? "Guest simulation only — this offer is still on research hold." : planningWithPendingResearch ? "Add this candidate to your plan for tracking and final verification; this is not a recommendation to open it." : undefined)}
       >
-        {displayedAdded ? <><Check size={16} /> Added ✓</> : disabledReason ? <><ShieldCheck size={14} /> Not eligible now</> : simulationOnly ? <><Sparkles size={16} /> Simulate tracker</> : planningWithPendingResearch ? <><Plus size={16} /> Add for review</> : !safetyCleared ? <><ShieldCheck size={16} /> Research hold</> : <><Plus size={16} /> Add to My Plan</>}
+        {displayedAdded ? <><Check size={16} /> Added ✓</> : disabledReason ? <><ShieldCheck size={14} /> Not eligible now</> : simulationOnly ? <><Sparkles size={16} /> Simulate tracker</> : planningWithPendingResearch ? <><Plus size={16} /> Add for review</> : !safetyCleared ? <><ShieldCheck size={16} /> Research hold</> : <><Plus size={16} /> Add to My Accounts</>}
       </button>
       {error && <small className="add-plan-error">{error}</small>}
 
@@ -324,7 +324,7 @@ export function AddToPlanButton({
             <button className="plan-modal-close" type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={18} /></button>
             <div className="plan-modal-eyebrow"><ShieldCheck size={14} /> ACCURATE TRACKING SETUP</div>
             <h2 id={`add-${opportunity.id}`}>Add {opportunity.institution} to your plan</h2>
-            <p className="plan-modal-lede">Enter the account dates you know. Come back after each payday or deposit to update progress in My Plan. Churning does not automatically read your bank activity.</p>
+            <p className="plan-modal-lede">Enter the account dates you know. Come back after each payday or deposit to update progress in My Accounts. Churning does not automatically read your bank activity.</p>
             {simulationOnly && <div className="simulation-warning"><Sparkles size={15} /><span><strong>Guest simulation only.</strong> This candidate is still on research hold. Use this to test the tracker experience—not as a recommendation to open the account.</span></div>}
             {planningWithPendingResearch && !simulationOnly && <div className="simulation-warning"><ShieldCheck size={15} /><span><strong>Final verification is still pending.</strong> Adding this candidate creates a planning/tracking item only. Recheck the official terms and unresolved research before opening an account.</span></div>}
 
@@ -347,7 +347,7 @@ export function AddToPlanButton({
                 <label className="modal-field"><span><WalletCards size={15} /> Cash committed</span><div className="money-input"><i>$</i><FormattedNumberInput name="amount_committed" defaultValue={suggestedCommitment} ariaLabel="Cash committed" /></div><small>{suggestedCommitment > 0 ? `Stored offer target: ${money.format(suggestedCommitment)}` : "Enter only cash you actually plan to commit."}</small></label>
                 {suggestedDirectDeposit > 0 && <label className="modal-field"><span><Landmark size={15} /> Qualifying DD completed so far</span><div className="money-input"><i>$</i><FormattedNumberInput name="planned_dd" defaultValue={0} ariaLabel="Qualifying direct deposit completed so far" /></div><small>Stored target: {money.format(suggestedDirectDeposit)}. Update only deposits that actually posted.</small></label>}
                 {needsCustomHysaHorizon && <label className="modal-field"><span><CalendarDays size={15} /> Tracking horizon</span><select name="tracking_days" defaultValue="90"><option value="90">90 days</option><option value="180">180 days</option><option value="365">1 year</option></select><small>This is your review horizon for an ongoing rate, not a bank lockup requirement.</small></label>}
-                <label className="modal-field"><span><CalendarDays size={15} /> Email reminders</span><select name="reminder_mode" defaultValue="default"><option value="default">Use my dashboard setting</option><option value="on">On for this offer</option><option value="off">Off for this offer</option></select><small>You can change this later from My Plan.</small></label>
+                <label className="modal-field"><span><CalendarDays size={15} /> Email reminders</span><select name="reminder_mode" defaultValue="default"><option value="default">Use my dashboard setting</option><option value="on">On for this offer</option><option value="off">Off for this offer</option></select><small>You can change this later from My Accounts.</small></label>
               </div>
 
               {purchaseRule && <div className="plan-modal-requirement"><strong>Stored spending requirement</strong><span>{purchaseRule}. You will confirm completion manually from your actual account activity.</span></div>}

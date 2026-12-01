@@ -64,7 +64,7 @@ export function TopOpportunityTable({
               <summary><span className="top-category-icon"><ListFilter size={14}/></span><span><strong>{category.label}</strong><small>{category.subtitle}</small></span><em>{ordered.length} options</em><ChevronDown size={15}/></summary>
               {ordered.length ? (
                 <div className="top-opportunity-scroll">
-                  <table><thead><tr><th>Rank</th><th>Institution</th><th>Offer</th><th>Value</th><th>Research</th><th>My Plan</th><th>Terms</th></tr></thead>
+                  <table><thead><tr><th>Rank</th><th>Institution</th><th>Offer</th><th>Value</th><th>Research</th><th>My Accounts</th><th>Terms</th></tr></thead>
                   <tbody>{ordered.map((item, index) => {
                     const fit = matchingById.get(item.id);
                     const bonus = numberValue(item.bonus_amount);

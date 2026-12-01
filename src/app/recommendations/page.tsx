@@ -40,7 +40,7 @@ export default async function RecommendationsPage() {
           <span className="kicker">YOUR PERSONALIZED MATCHES</span>
           <h1>Here’s where your cash could work harder.</h1>
           <p>We ranked current opportunities against your cash, reserve, paycheck capacity, normal spending, liquidity preference, bank history, and current savings baseline.</p>
-          <div className="results-hero-actions"><Link className="button ghost" href="/my-plan">Go to My Plan</Link><a className="text-link" href="#matches">See matches <ArrowRight size={15} /></a></div>
+          <div className="results-hero-actions"><Link className="button ghost" href="/my-plan">Go to My Accounts</Link><a className="text-link" href="#matches">See matches <ArrowRight size={15} /></a></div>
         </header>
         <div id="matches">
           {!opportunityFeed.dataAvailable ? (

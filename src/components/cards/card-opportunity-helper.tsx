@@ -139,7 +139,7 @@ export function CardOpportunityHelper({
   return (
     <main className={styles.page}>
       <div className={`shell ${styles.shell}`}>
-        <Link href="/my-plan" className={styles.back}><ArrowLeft size={15} /> Back to My Plan</Link>
+        <Link href="/my-plan" className={styles.back}><ArrowLeft size={15} /> Back to My Accounts</Link>
 
         <section className={styles.hero}>
           <div><span className="kicker">OPTIONAL · CARDS & SPENDING</span><h1>Compare debit rewards and credit-card welcome offers.</h1><p>This section stays separate from your cash plan. It only uses spending you already expect to make, and it never guarantees approval.</p></div>

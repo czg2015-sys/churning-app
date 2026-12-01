@@ -57,7 +57,7 @@ export function OpportunityLibraryV2({ opportunities, profile, usedBanks = [], s
       {profile ? <label className="fit-toggle"><input type="checkbox" checked={fitOnly} onChange={e => setFitOnly(e.target.checked)}/> Fits my profile</label> : null}
     </div>
     <div className="offer-category-tabs" aria-label="Offer categories">{categories.map(([id,label]) => <button type="button" key={id} aria-pressed={category===id} onClick={() => setCategory(id)}>{label}</button>)}</div>
-    <p className="offer-results" role="status">{visible.length} offer{visible.length === 1 ? "" : "s"} · {fitOnly ? "Preliminary matches, not guaranteed eligibility. Already tracked offers stay in My Plan." : "All offers shown, including banks you already track. Open details to check eligibility."}</p>
+    <p className="offer-results" role="status">{visible.length} offer{visible.length === 1 ? "" : "s"} · {fitOnly ? "Preliminary matches, not guaranteed eligibility. Already tracked offers stay in My Accounts." : "All offers shown, including banks you already track. Open details to check eligibility."}</p>
     {!visible.length ? <div className="disclaimer">No offers match these filters. <button type="button" onClick={() => {setSearch("");setCategory("all");setFitOnly(false);}}>Clear filters</button></div> : null}
     <div className="library-card-grid">{visible.map(item => {
       const result = rankedById.get(item.id);
@@ -82,7 +82,7 @@ export function OpportunityLibraryV2({ opportunities, profile, usedBanks = [], s
           {result ? <p><strong>Your estimated extra value:</strong> {money.format(profile?.tax_rate_known ? result.estimatedAfterTaxAdvantage : result.grossAdvantage)} {profile?.tax_rate_known ? "after estimated tax" : "before tax"}. An estimate, not a promised reward.</p> : null}
           {!cleared ? <p>Some terms need review or a fresh check. Saving an offer does not confirm that you qualify.</p> : null}
         </details>
-        <div className="library-offer-footer"><div>{tracked ? <Link href="/my-plan#my-accounts">In My Plan · update progress</Link> : profile ? <AddToPlanButton opportunity={item} compact allowPlanningOnHold disabledReason={expired ? "Application deadline passed. Check for a renewed offer." : undefined}/> : <Link href="/auth?next=/my-plan">Sign in to save</Link>}</div><a href={item.official_url} target="_blank" rel="noreferrer">Bank terms <ArrowUpRight size={12}/></a></div>
+        <div className="library-offer-footer"><div>{tracked ? <Link href="/my-plan#my-accounts">In My Accounts · update progress</Link> : profile ? <AddToPlanButton opportunity={item} compact allowPlanningOnHold disabledReason={expired ? "Application deadline passed. Check for a renewed offer." : undefined}/> : <Link href="/auth?next=/my-plan">Sign in to save</Link>}</div><a href={item.official_url} target="_blank" rel="noreferrer">Bank terms <ArrowUpRight size={12}/></a></div>
       </article>;
     })}</div>
   </div>;

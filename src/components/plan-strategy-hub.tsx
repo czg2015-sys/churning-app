@@ -239,6 +239,7 @@ function ddCompletionPlan(item: Opportunity, nextPayday?: string | null) {
 }
 
 export function PlanStrategyHub({
+  emailReady,
   profile,
   opportunities,
   missions,
@@ -251,6 +252,7 @@ export function PlanStrategyHub({
   opportunities: Opportunity[];
   missions: Mission[];
   accounts: TrackedCashAccount[];
+  emailReady: boolean;
   usedBanks: string[];
   stateCode?: string | null;
   addedOpportunityIds: string[];
@@ -500,29 +502,23 @@ export function PlanStrategyHub({
     void persist(savedPayload({ spendingId: value === "none" ? null : value }));
   }
 
-  function refreshRecommendations() {
-    const nextDd = buildDdPlan();
-    const nextBonus = bestBonusId();
-    const bonusResult = nextBonus === "none" ? null : byId.get(nextBonus) || null;
-    const nextBonusCash = bonusResult ? Math.min(baseAvailableCash, requiredCash(bonusResult.item)) : 0;
-    const nextSavingsCash = Math.max(0, baseAvailableCash - nextBonusCash);
-    const nextHysa = hysaSorted.find((result) => result.safetyPassed && hysaExtra(result, nextSavingsCash, effectiveProfile) > 0)
-      || hysaSorted.find((result) => hysaExtra(result, nextSavingsCash, effectiveProfile) > 0);
-    const nextSpending = bestSpendingId();
-    const nextHysaId = nextHysa?.item.id || "current";
-
-    setDdIds(nextDd);
-    setBonusId(nextBonus);
-    setHysaId(nextHysaId);
-    setSpendingId(nextSpending);
-    void persist({
-      ddIds: nextDd,
-      hysaId: nextHysaId === "current" ? null : nextHysaId,
-      keepCurrentSavings: nextHysaId === "current",
-      savingsBonusId: nextBonus === "none" ? null : nextBonus,
-      spendingId: nextSpending === "none" ? null : nextSpending,
-      sortMode,
-    });
+  async function refreshRecommendations() {
+    setSaving(true);
+    setMessage("Refreshing your accounts and offers…");
+    try {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getClaims();
+      if (!data?.claims?.sub) throw new Error("Sign in again to refresh your accounts.");
+      const { error } = await supabase.from("financial_profiles").update({
+        roadmap_selected_opportunity_ids: { sortMode },
+        roadmap_updated_at: new Date().toISOString(),
+      }).eq("user_id", data.claims.sub).select("user_id").single();
+      if (error) throw new Error("Could not refresh recommendations. Try again.");
+      window.location.reload();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Refresh failed. Try again.");
+      setSaving(false);
+    }
   }
 
   const timeline = useMemo(() => {
@@ -627,9 +623,9 @@ export function PlanStrategyHub({
     <section className="plan-hub plan-hub-simple">
       <div className="plan-hub-hero simple">
         <div className="plan-hub-copy">
-          <span className="kicker">YOUR MONEY PLAN</span>
-          <h1>Here’s the plan.</h1>
-          <p>{money.format(totalCash)} tracked in your plan · {money.format(savingsCash)} planned in savings · {money.format(plannedDd)}/mo for new DD.</p>
+          <span className="kicker">ACCOUNT OVERVIEW</span>
+          <h1>My Accounts</h1>
+          <p>{money.format(totalCash)} tracked across your accounts · {money.format(savingsCash)} planned in savings · {money.format(plannedDd)}/mo for new DD.</p>
           {baselineNeedsConfirmation ? <p className="cash-rate-alert"><ShieldAlert size={14}/> {expiredHysa?.institution} promotion ended {(expiredHysa?.promotional_end_date ? readableDate(expiredHysa.promotional_end_date) : "recently")}. Confirm your current APY before trusting interest comparisons.</p> : null}
         </div>
         <div className="plan-hub-return">
@@ -646,7 +642,7 @@ export function PlanStrategyHub({
         <div><small>NEXT ACTION</small><strong>{timeline.some((event) => event.kind === "expired") ? "Review APY" : timeline.find((event) => event.date >= todayLocal) ? readableDate(timeline.find((event) => event.date >= todayLocal)!.date) : "N/A"}</strong></div>
       </div>
 
-      <AccountTrackerHub missions={missions} accounts={accounts} opportunities={opportunities} profile={profile} />
+      <AccountTrackerHub emailReady={emailReady} missions={missions} accounts={accounts} opportunities={opportunities} profile={profile} />
 
       <details className="next-move-details" id="next-move">
       <summary>Explore a new bonus or savings account</summary>
@@ -791,7 +787,7 @@ export function PlanStrategyHub({
         {holdCount ? <ShieldAlert size={17} /> : <ShieldCheck size={17} />}
         <span><strong>{holdCount ? "Some picks still need review." : "Selected picks pass the stored research gate."}</strong><small>{holdCount ? "You can compare them, but check the missing terms before opening an account." : "Re-check the official terms before moving money."}</small></span>
       </div>
-      {message ? <div className="plan-save-message">{message}</div> : null}
+      {message ? <div role="status" className="plan-save-message">{message}</div> : null}
     </section>
   );
 }

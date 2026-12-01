@@ -32,7 +32,7 @@ export default async function HistoryPage() {
   return (
     <main className="page-shell my-plan-page">
       <div className="shell reward-history-page">
-        <Link className="history-back" href="/my-plan"><ArrowLeft size={16}/> Back to My Plan</Link>
+        <Link className="history-back" href="/my-plan"><ArrowLeft size={16}/> Back to My Accounts</Link>
         <div className="history-heading"><History size={23}/><div><span className="kicker">YOUR SAVED ACCOUNT RECORDS</span><h1>Reward History</h1><p>Completed rewards and offers you stopped tracking stay here, instead of disappearing from your records.</p></div></div>
         <div className="history-counts"><span><CheckCircle2 size={15}/> {completed.length + standalone.filter(h => h.bonus_received).length} completed or recorded</span><span><CircleSlash size={15}/> {left.length} stopped tracking</span></div>
         <div className="reward-history-entries">

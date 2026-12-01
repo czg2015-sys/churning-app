@@ -61,7 +61,7 @@ export default async function ResearchCenterPage() {
             <p>
               Add <code>RESEARCH_ADMIN_EMAILS</code>, <code>SUPABASE_SECRET_KEY</code> and <code>CRON_SECRET</code> to Vercel. The Research Center stays locked until those server-only values are present.
             </p>
-            <Link href="/my-plan" className="button secondary">Back to My Plan</Link>
+            <Link href="/my-plan" className="button secondary">Back to My Accounts</Link>
           </section>
         </div>
       </main>

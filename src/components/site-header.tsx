@@ -16,7 +16,7 @@ export async function SiteHeader() {
         <Link className="brand" href="/" aria-label="Churning home"><span className="brand-mark">C</span><span>CHURNING</span><i>beta</i></Link>
         <nav aria-label="Primary navigation">
           <Link href={signedIn ? "/questionnaire" : "/auth?next=/questionnaire"}>{signedIn ? "My Profile" : "Get Started"}</Link>
-          <Link href="/my-plan"><BarChart3 size={14} /> My Plan</Link>
+          <Link href="/my-plan"><BarChart3 size={14} /> My Accounts</Link>
           <Link href="/opportunities">Bank Bonuses</Link>
           {signedIn ? <Link href="/history"><History size={14} /> History</Link> : null}
           <Link href="/research-standards"><ShieldCheck size={14} /> Safety</Link>
@@ -25,6 +25,7 @@ export async function SiteHeader() {
           {signedIn
             ? <Link className="header-signin" href="/my-plan"><UserRound size={15} /> {accountLabel}</Link>
             : <Link className="header-signin" href="/auth">Sign in</Link>}
+          {signedIn && <Link href="/auth">Switch account</Link>}
         </div>
       </div>
     </header>

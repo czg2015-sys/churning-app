@@ -37,10 +37,9 @@ function daysUntil(target: string, today: string) {
 function scheduleFor(level: ReminderLevel, kind: "benefit" | "qualification" | "payout" | "review") {
   if (level === "off") return [];
   if (level === "important") {
-    if (kind === "benefit") return [30, 10, 3, 1, 0];
-    if (kind === "qualification") return [10, 3, 1, 0];
-    if (kind === "payout") return [7, 0];
-    return [7, 0];
+    if (kind === "benefit") return [7, 0];
+    if (kind === "qualification") return [7, 1, 0];
+    return [0];
   }
   if (kind === "benefit") return [60, 30, 14, 10, 7, 3, 1, 0];
   if (kind === "qualification") return [30, 14, 10, 7, 3, 1, 0];
@@ -66,6 +65,11 @@ function rulesForMission(mission: MissionRow, level: ReminderLevel, today: strin
     !step.is_complete && (step.step_type === "direct_deposit" || step.label.toLowerCase().includes("direct deposit"))
   );
 
+  const steps = mission.mission_steps || [];
+  const hold = steps.some(step => step.step_type === "hold" && !step.is_complete);
+  const requirements = steps.filter(step => !["bonus_received", "open_account"].includes(step.step_type));
+  const qualified = requirements.length > 0 && requirements.every(step => step.is_complete);
+  const paid = steps.some(step => step.step_type === "bonus_received" && step.is_complete) || ["bonus_received", "safe_to_close"].includes(mission.status);
   const addIfDue = (
     kind: "benefit" | "qualification" | "payout" | "review",
     type: string,
@@ -90,17 +94,17 @@ function rulesForMission(mission: MissionRow, level: ReminderLevel, today: strin
   addIfDue(
     "qualification",
     incompleteDd ? "dd_deadline" : "qualification_deadline",
-    mission.qualification_deadline,
-    incompleteDd ? `Check your ${mission.institution} direct deposit` : `${mission.institution} qualification deadline`,
+    qualified || paid ? null : mission.qualification_deadline,
+    incompleteDd ? `Check your ${mission.institution} direct deposit` : hold ? `${mission.institution} balance hold review` : `${mission.institution} qualification deadline`,
     (days) => incompleteDd
       ? `Your direct-deposit window reaches its deadline ${formatDays(days)}. Check the tracker against deposits that actually posted.`
-      : `Your qualification window reaches its deadline ${formatDays(days)}. Confirm the requirements from your actual account activity.`,
+      : hold ? `Your recorded balance hold ends ${formatDays(days)}. Check that your balance met the bank’s requirements throughout the holding period.` : `Your qualification window reaches its deadline ${formatDays(days)}. Confirm the requirements from your actual account activity.`,
   );
 
   addIfDue(
     "payout",
     "payout_check",
-    mission.payout_due_date,
+    paid ? null : mission.payout_due_date,
     `Check for your ${mission.institution} reward`,
     (days) => `Your stored payout review date is ${formatDays(days)}. Check whether the reward posted before marking it received.`,
   );
@@ -131,7 +135,7 @@ async function sendEmail(to: string, subject: string, message: string) {
       from,
       to: [to],
       subject,
-      text: `${message}\n\nOpen My Plan to review your tracker: https://churning-app.vercel.app/my-plan`,
+      text: `${message}\n\nOpen My Accounts to review your tracker: https://churning-app.vercel.app/my-plan`,
     }),
   });
 
@@ -158,7 +162,7 @@ export async function runReminderSweep() {
   if (profileError) throw profileError;
 
   const preferenceByUser = new Map(
-    (profiles || []).map((row) => [row.user_id as string, (row.reminder_preference || "important") as ReminderLevel]),
+    (profiles || []).map((row) => [row.user_id as string, (row.reminder_preference || "off") as ReminderLevel]),
   );
 
   let created = 0;
@@ -175,7 +179,7 @@ export async function runReminderSweep() {
     let email: string | null = null;
     if (process.env.RESEND_API_KEY && process.env.REMINDER_FROM_EMAIL) {
       const { data } = await supabase.auth.admin.getUserById(mission.user_id);
-      email = data.user?.email || null;
+      email = data.user?.email_confirmed_at ? data.user.email || null : null;
     }
 
     for (const rule of rules) {
@@ -234,7 +238,7 @@ export async function runReminderSweep() {
   for (const account of tracked || []) {
     const endDate = account.promotional_end_date as string | null;
     if (!endDate) continue;
-    const preference = preferenceByUser.get(account.user_id as string) || "important";
+    const preference = preferenceByUser.get(account.user_id as string) || "off";
     const level = effectiveLevel(preference, account.email_reminders_enabled as boolean | null);
     if (level === "off") continue;
     const days = daysUntil(endDate, today);
@@ -278,7 +282,7 @@ export async function runReminderSweep() {
       continue;
     }
     const { data: accountOwner } = await supabase.auth.admin.getUserById(account.user_id as string);
-    const email = accountOwner.user?.email;
+    const email = accountOwner.user?.email_confirmed_at ? accountOwner.user.email : null;
     if (!email) {
       inAppOnly += 1;
       await supabase.from("reminder_notifications").update({ email_status: "no_recipient", channel: "in_app" }).eq("id", inserted.id);

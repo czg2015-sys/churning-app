@@ -44,7 +44,7 @@ export default async function OpportunitiesPage() {
             <h1>Find your next bank bonus.</h1>
             <p>{profile ? "Browse all offers, or filter using your saved profile." : "Browse without an account. Sign in to save an offer and track your progress."} Check the requirements and research date before opening an account.</p>
           </div>
-          <div className="library-purpose"><LibraryBig size={18} /><span><strong>What this page is for</strong><small>Explore here. Track your accounts and update deposits in My Plan.</small></span></div>
+          <div className="library-purpose"><LibraryBig size={18} /><span><strong>What this page is for</strong><small>Explore here. Track your accounts and update deposits in My Accounts.</small></span></div>
         </div>
 
         <div className="research-status-strip">

@@ -7,7 +7,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { createClient } from "@/lib/supabase/server";
 import type { AccountHistory, FinancialProfile, Mission, Opportunity, TrackedCashAccount } from "@/lib/types";
 
-export const metadata: Metadata = { title: "My Plan" };
+export const metadata: Metadata = { title: "My Accounts" };
 export const dynamic = "force-dynamic";
 
 export default async function MyPlanPage() {
@@ -45,7 +45,7 @@ export default async function MyPlanPage() {
     <main className="page-shell my-plan-page">
       <div className="shell">
         <div className="plan-topbar">
-          <div><span className="workspace-dot" /> My Plan · saved to your account</div>
+          <div><span className="workspace-dot" /> My Accounts · saved to your account</div>
           <div className="plan-topbar-actions">
             <Link href="/history" className="plan-history-link"><History size={14} /> History</Link>
             <Link href="/opportunities">Compare all options <ArrowUpRight size={13} /></Link>
@@ -56,6 +56,7 @@ export default async function MyPlanPage() {
         </div>
 
         <PlanStrategyHub
+          emailReady={Boolean(process.env.RESEND_API_KEY?.trim() && process.env.REMINDER_FROM_EMAIL?.trim())}
           profile={typedProfile}
           opportunities={typedOpportunities}
           missions={typedMissions}
